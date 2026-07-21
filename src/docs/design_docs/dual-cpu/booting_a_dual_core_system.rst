@@ -136,6 +136,6 @@ that platforms only have to provide the new functions if they are required.
 
 ---------------
 
-Copyright (c) 2019-2022 Cypress Semiconductor Corporation. All rights reserved.
+(c) 2019-2026, Infineon Technologies AG, or an affiliate of Infineon Technologies AG. All rights reserved.
 Copyright (c) 2021, Arm Limited. All rights reserved.
 

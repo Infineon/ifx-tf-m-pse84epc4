@@ -1,7 +1,7 @@
 #-------------------------------------------------------------------------------
 # Copyright (c) 2020-2024, Arm Limited. All rights reserved.
-# Copyright (c) 2022-2024 Cypress Semiconductor Corporation (an Infineon company)
-# or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+# (c) 2022-2026, Infineon Technologies AG, or an affiliate of Infineon
+# Technologies AG. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -104,6 +104,7 @@ if (TFM_PARTITION_CRYPTO)
     install(FILES       ${MBEDCRYPTO_PATH}/include/psa/build_info.h
                         ${MBEDCRYPTO_PATH}/include/psa/crypto.h
                         ${MBEDCRYPTO_PATH}/include/psa/crypto_adjust_auto_enabled.h
+                        ${MBEDCRYPTO_PATH}/include/psa/crypto_adjust_config_dependencies.h
                         ${MBEDCRYPTO_PATH}/include/psa/crypto_adjust_config_key_pair_types.h
                         ${MBEDCRYPTO_PATH}/include/psa/crypto_adjust_config_synonyms.h
                         ${MBEDCRYPTO_PATH}/include/psa/crypto_builtin_composites.h
@@ -268,7 +269,21 @@ include(${CMAKE_SOURCE_DIR}/lib/ext/tf-m-tests/read_version.cmake)
 
 install(CODE "MESSAGE(\"----- Installing platform NS -----\")")
 
-install(DIRECTORY   $<BUILD_INTERFACE:${CMSIS_PATH}/CMSIS/Core/Include>
+# Detect CMSIS include path - MTB cmsis uses Core/Include directly,
+# while ARM CMSIS_6 uses CMSIS/Core/Include
+if(NOT "${CMSIS_PATH}" STREQUAL "DOWNLOAD")
+    if(EXISTS "${CMSIS_PATH}/CMSIS/Core/Include")
+        set(CMSIS_CORE_INCLUDE_PATH "${CMSIS_PATH}/CMSIS/Core/Include")
+    elseif(EXISTS "${CMSIS_PATH}/Core/Include")
+        set(CMSIS_CORE_INCLUDE_PATH "${CMSIS_PATH}/Core/Include")
+    else()
+        message(FATAL_ERROR "Cannot find CMSIS Core/Include in ${CMSIS_PATH}")
+    endif()
+else()
+    set(CMSIS_CORE_INCLUDE_PATH "${CMSIS_PATH}/CMSIS/Core/Include")
+endif()
+
+install(DIRECTORY   ${CMSIS_CORE_INCLUDE_PATH}
         DESTINATION ${INSTALL_PLATFORM_NS_DIR}/ext/cmsis)
 
 if(PLATFORM_DEFAULT_UART_STDOUT)

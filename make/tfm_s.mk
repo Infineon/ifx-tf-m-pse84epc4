@@ -7,8 +7,8 @@
 #
 ################################################################################
 # \copyright
-# Copyright (c) 2023-2025 Cypress Semiconductor Corporation (an Infineon company)
-# or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+# (c) 2023-2026, Infineon Technologies AG, or an affiliate of Infineon
+# Technologies AG. All rights reserved.
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -41,6 +41,13 @@ include $(join $(dir $(lastword $(MAKEFILE_LIST))),common.mk)
 
 # List of files that are tracked to trigger configuration
 TFM__CONFIG_CHECKSUM_FILE_LIST=
+
+# Suppress non-fatal CMake configure noise:
+# -Wno-dev            : silence developer warnings (e.g. GNUInstallDirs "no target
+#                       architecture is known" emitted before enable_language()).
+# --no-warn-unused-cli: silence "Manually-specified variables were not used"
+#                       (e.g. T_COSE_PATH when t_cose is not part of the build).
+TFM_CONFIGURE_OPTIONS+= -Wno-dev --no-warn-unused-cli
 
 # Use tfm_config.cmake created by Edge Protect Configurator by default
 TFM_EXTRA_CONFIG_PATH?=$(call TFM_PATH_MIXED,$(abspath $(MTB_TOOLS__TARGET_DIR)/config/tfm_config/tfm_config.cmake))
@@ -159,6 +166,23 @@ $(eval $(call TFM_SETUP_MTB_LIBRARY,IFX_SE_RT_SERVICES_UTILS_PATH,IFX_SE_RT_SERV
 # === mbedtls ===
 # Use TFM_LIB_MBEDTLS to specify custom mbedtls library location
 $(eval $(call TFM_SETUP_MTB_LIBRARY,MBEDCRYPTO_PATH,TFM_LIB_MBEDTLS,SEARCH_ifx-mbedtls))
+
+# === QCBOR ===
+# Use TFM_LIB_QCBOR to specify custom QCBOR library location
+$(eval $(call TFM_SETUP_MTB_LIBRARY,QCBOR_PATH,TFM_LIB_QCBOR,SEARCH_QCBOR))
+
+# === t_cose ===
+# Use TFM_LIB_T_COSE to specify custom t_cose library location
+$(eval $(call TFM_SETUP_MTB_LIBRARY,T_COSE_PATH,TFM_LIB_T_COSE,SEARCH_t_cose))
+
+# === tf-m-extras ===
+# Use TFM_LIB_TF_M_EXTRAS to specify custom tf-m-extras library location
+$(eval $(call TFM_SETUP_MTB_LIBRARY,TFM_EXTRAS_REPO_PATH,TFM_LIB_TF_M_EXTRAS,SEARCH_tf-m-extras))
+
+# === MTB SRF ===
+# Use IFX_MTB_SRF_LIB_PATH to specify custom MTB SRF library location
+$(eval $(call TFM_SETUP_MTB_LIBRARY,IFX_MTB_SRF_LIB_PATH,IFX_MTB_SRF_LIB_PATH,SEARCH_mtb-srf))
+
 
 # === mbedtls acceleration ===
 ifneq ($(SEARCH_cy-mbedtls-acceleration),)
@@ -327,17 +351,16 @@ TFM__CONFIG_CHECKSUM_VALIDATION_STATUS=$(shell openssl md5 -r $(TFM__CONFIG_CHEC
 TFM__CONFIG_CHECKSUM_VALIDATION=openssl md5 -r $(TFM__CONFIG_CHECKSUM_FILE_LIST) >$(TFM_BUILD_DIR)/.tfm-configure-checksum &&
 endif
 
-tfm-configure $(TFM_BUILD_DIR)/.tfm-configure: $(TFM_STAGES_DIR)/tools-pyreq | $(call TFM_WRAP_SPACE,$(TFM_TOOLS_CMAKE)) $(TFM_BUILD_DIR)
+tfm-configure $(TFM_BUILD_DIR)/.tfm-configure: | $(call TFM_WRAP_SPACE,$(TFM_TOOLS_CMAKE)) $(TFM_BUILD_DIR)
 	@echo "=============================================================================="
 	@echo "Configuring TF-M ..."
 	@echo "=============================================================================="
 	@mkdir -pv $(TFM_BUILD_DIR)/.tmp
-	. $(TFM_TOOLS_ACTIVATE_PYENV) && \
 	rm -rf $(TFM_CLEAN_LIST) && \
 	$(SET_TFM_TOOLCHAIN_PATH) \
 	$(TFM__CONFIG_CHECKSUM_VALIDATION) \
 	echo "LAST_TFM_CONFIGURE_OPTIONS=$(call TFM_WRAP_DOUBLE_QUOTE,$(TFM_CONFIGURE_OPTIONS))" >"$(TFM_BUILD_DIR)/.tfm-configure.mk" && \
-	"$(TFM_TOOLS_CMAKE)" $(TFM_CONFIGURE_OPTIONS) -G "Unix Makefiles" -S "$(call TFM_PATH_MIXED,$(TFM_SRC_DIR))" -B $(TFM_BUILD_DIR) "-DPython3_ROOT_DIR=$(call TFM_PATH_MIXED,$(TFM_TOOLS_PYENV_DIR))" && \
+	"$(TFM_TOOLS_CMAKE)" $(TFM_CONFIGURE_OPTIONS) -G "Unix Makefiles" -S "$(call TFM_PATH_MIXED,$(TFM_SRC_DIR))" -B $(TFM_BUILD_DIR) && \
 	install $(TFM_COMPILE_COMMANDS_SRC_PATH) $(TFM_COMPILE_COMMANDS_PATH) && \
 	touch "$(TFM_BUILD_DIR)/.tfm-configure"
 
@@ -358,7 +381,6 @@ endif
 	@echo "=============================================================================="
 	@echo "Building TF-M SPE ..."
 	@echo "=============================================================================="
-	. $(TFM_TOOLS_ACTIVATE_PYENV) && \
 	cd $(TFM_BUILD_DIR) && \
 	$(SET_TFM_TOOLCHAIN_PATH) \
 	$(MAKE) install && \
@@ -430,44 +452,9 @@ tfm-tools-cmake:
 	@echo "Use cmake : $(TFM_TOOLS_CMAKE)"
 endif
 
-
-# === Python requirements within pyenv ===
-ifneq (,$(findstring CYGWIN,$(TFM_OS)))
-TFM_TOOLS_PYENV_DIR=$(TFM_TOOLS_DIR)/tfm-pyenv/Scripts
-TFM_TOOLS_ACTIVATE_PYENV=$(TFM_TOOLS_PYENV_DIR)/activate
-# Convert Windows line endings to Unix
-TFM_PREPARE_PYENV=dos2unix $(TFM_TOOLS_ACTIVATE_PYENV) &&
-else
-TFM_TOOLS_PYENV_DIR=$(TFM_TOOLS_DIR)/tfm-pyenv/bin
-TFM_TOOLS_ACTIVATE_PYENV=$(TFM_TOOLS_PYENV_DIR)/activate
-endif
-
-$(TFM_STAGES_DIR)/tools-pyenv: | $(TFM_TOOLS_DIR) $(TFM_STAGES_DIR)
-	@echo "=============================================================================="
-	@echo "Creating pyenv for TF-M prerequisites"
-	@echo "=============================================================================="
-	rm -rf "$(call TFM_PATH_MIXED,$(TFM_TOOLS_DIR)/tfm-pyenv)" && \
-	"$(TFM_PYTHON_PATH)" -m venv "$(call TFM_PATH_MIXED,$(TFM_TOOLS_DIR)/tfm-pyenv)" && \
-	$(TFM_PREPARE_PYENV) \
-	touch "$@"
-
-$(TFM_STAGES_DIR)/tools-pyreq: $(TFM_STAGES_DIR)/tools-pyenv | $(TFM_TOOLS_DIR) $(TFM_STAGES_DIR)
-	@echo "=============================================================================="
-	@echo "Installing TF-M Python prerequisites"
-	@echo "=============================================================================="
-# Skip installation of requirements.txt
-# There are lot of tools which are used for documentation only
-#	pip install -r "$(call TFM_PATH_MIXED,$(TFM_SRC_DIR)/tools/requirements.txt)"
-	. $(TFM_TOOLS_ACTIVATE_PYENV) && \
-	pip install --disable-pip-version-check Jinja2 PyYAML cbor\>=1.0.0 && \
-	touch "$@"
-
-.PHONY: tfm-tools-pyenv
-tfm-tools-pyenv: $(TFM_STAGES_DIR)/tools-pyenv $(TFM_STAGES_DIR)/tools-pyreq
-
 # === Tools ===
 .PHONY: tfm-tools
-tfm-tools: tfm-tools-cmake tfm-tools-pyenv
+tfm-tools: tfm-tools-cmake
 	@echo "TF-M Tools installed"
 
 

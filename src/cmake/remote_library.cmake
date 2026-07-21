@@ -1,6 +1,6 @@
 #-------------------------------------------------------------------------------
-# Copyright (c) 2022 Cypress Semiconductor Corporation (an Infineon company)
-# or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+# (c) 2022-2026, Infineon Technologies AG, or an affiliate of Infineon
+# Technologies AG. All rights reserved.
 # Copyright (c) 2023 Arm Limited. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
@@ -274,8 +274,10 @@ function(fetch_remote_library)
         endif()
     endif()
 
-    if (ARG_LIB_FORCE_PATCH)
+    if (DEFINED ARG_LIB_FORCE_PATCH)
         set(FORCE_PATCH ${ARG_LIB_FORCE_PATCH})
+    else()
+        set(FORCE_PATCH ON)
     endif()
 
     if (ARG_LIB_PATCH_DIR AND (SOURCE_PATH_IS_DOWNLOAD OR FORCE_PATCH))

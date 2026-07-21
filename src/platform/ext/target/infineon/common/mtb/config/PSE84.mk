@@ -7,8 +7,8 @@
 #
 ################################################################################
 # \copyright
-# Copyright (c) 2023-2025 Cypress Semiconductor Corporation (an Infineon company)
-# or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+# (c) 2023-2026, Infineon Technologies AG, or an affiliate of Infineon
+# Technologies AG. All rights reserved.
 #
 # SPDX-License-Identifier: Apache-2.0
 #

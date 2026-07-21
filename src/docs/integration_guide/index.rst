@@ -155,5 +155,4 @@ environment before the script will succeed when the script is not run via cmake.
 --------------
 
 *Copyright (c) 2017-2022, Arm Limited. All rights reserved.*
-*Copyright (c) 2023 Cypress Semiconductor Corporation (an Infineon company)
-or an affiliate of Cypress Semiconductor Corporation. All rights reserved.*
+*(c) 2023-2026, Infineon Technologies AG, or an affiliate of Infineon Technologies AG. All rights reserved.*

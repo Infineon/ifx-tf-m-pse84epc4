@@ -1,6 +1,6 @@
 /*
- * Copyright (c) 2024-2025 Cypress Semiconductor Corporation (an Infineon company)
- * or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+ * (c) 2024-2026, Infineon Technologies AG, or an affiliate of Infineon
+ * Technologies AG. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -49,8 +49,17 @@ psa_status_t mbedtls_psa_external_get_random(
         memcpy((uint8_t*)&crc, random_buf + output_size, IFX_CRC32_CRC_SIZE);
         if (crc == IFX_CRC32_CALC(random_buf, output_size)) {
             memcpy(output, random_buf, output_size);
-            *output_length = output_size;
-            status = PSA_SUCCESS;
+
+            /* Fault-injection mitigation for a skipped or truncated output
+             * copy: a single-instruction fault can skip the memcpy above (or
+             * the CRC check) while execution still falls through to reporting
+             * success, leaving the caller buffer stale. Recompute the CRC over
+             * the destination and report success only when the delivered bytes
+             * match the SE-provided CRC. */
+            if (crc == IFX_CRC32_CALC(output, output_size)) {
+                *output_length = output_size;
+                status = PSA_SUCCESS;
+            }
         }
     }
 

@@ -1460,4 +1460,4 @@ Reference
 --------------------
 
 *Copyright (c) 2019-2024 Arm Limited. All Rights Reserved.*
-*Copyright (c) 2022 Cypress Semiconductor Corporation. All rights reserved.*
+*(c) 2022-2026, Infineon Technologies AG, or an affiliate of Infineon Technologies AG. All rights reserved.*

@@ -1,6 +1,6 @@
 #-------------------------------------------------------------------------------
-# Copyright (c) 2024 Cypress Semiconductor Corporation (an Infineon company)
-# or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+# (c) 2024-2026, Infineon Technologies AG, or an affiliate of Infineon
+# Technologies AG. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -33,4 +33,22 @@ if(NS_BUILD)
         INTERFACE
             ifx_cmsis_lib
     )
+endif()
+
+if(S_BUILD)
+    # For S_BUILD, upstream lib/ext/cmsis creates the 'cmsis' target
+    # with ARM CMSIS_6 structure (CMSIS/Core/Include).
+    # When CMSIS_PATH points to MTB cmsis (which has Core/Include directly),
+    # we need to add the correct include path.
+    if(NOT "${CMSIS_PATH}" STREQUAL "DOWNLOAD")
+        if(EXISTS "${CMSIS_PATH}/Core/Include" AND
+           NOT EXISTS "${CMSIS_PATH}/CMSIS/Core/Include")
+            # MTB CMSIS structure detected - add correct include path
+            target_include_directories(cmsis
+                INTERFACE
+                    ${CMSIS_PATH}/Core/Include
+                    ${CMSIS_PATH}/Core/Include/m-profile
+            )
+        endif()
+    endif()
 endif()

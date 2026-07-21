@@ -1,12 +1,13 @@
 /*
- * Copyright (c) 2018-2023, Arm Limited. All rights reserved.
- * Copyright (c) 2025 Cypress Semiconductor Corporation (an Infineon company)
- * or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ * (c) 2025-2026, Infineon Technologies AG, or an affiliate of Infineon
+ * Technologies AG. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -14,6 +15,8 @@
 
 #include "psa/client.h"
 #include "psa_manifest/sid.h"
+
+#include "static_checks.h"
 
 #define API_DISPATCH(in_vec, out_vec)          \
     psa_call(TFM_CRYPTO_HANDLE, PSA_IPC_CALL,  \
@@ -64,6 +67,29 @@ TFM_CRYPTO_API(psa_status_t, psa_crypto_init)(void)
      */
     return PSA_SUCCESS;
 }
+
+TFM_COVERITY_DEVIATE_BLOCK(MISRA_C_2023_Directive_4_6, "Writing functions as in ARM templates, so we keep numerical types")
+TFM_CRYPTO_API(int, psa_can_do_hash)(psa_algorithm_t hash_alg)
+{
+    (void)hash_alg;
+    /* There isn't any hashing algorithm that would not be ready
+     * to be used after TF-M has booted up, hence this function
+     * just returns success all the time
+     */
+    return (int)true;
+}
+
+TFM_CRYPTO_API(int, psa_can_do_cipher)(psa_key_type_t key_type, psa_algorithm_t cipher_alg)
+{
+    (void)cipher_alg;
+    (void)key_type;
+    /* There isn't any cipher algorithm that would not be ready
+     * to be used after TF-M has booted up, hence this function
+     * just returns success all the time
+     */
+    return (int)true;
+}
+TFM_COVERITY_BLOCK_END(MISRA_C_2023_Directive_4_6)
 
 TFM_CRYPTO_API(psa_status_t, psa_open_key)(psa_key_id_t id,
                                            psa_key_id_t *key)

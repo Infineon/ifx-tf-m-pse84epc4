@@ -1,6 +1,6 @@
 #-------------------------------------------------------------------------------
-# Copyright (c) 2023-2025 Cypress Semiconductor Corporation (an Infineon company)
-# or an affiliate of Cypress Semiconductor Corporation. All rights reserved.
+# (c) 2023-2026, Infineon Technologies AG, or an affiliate of Infineon
+# Technologies AG. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -69,7 +69,7 @@ set(IFX_PPC_DOMAIN_CONFIGURATOR             ON) # Edge Configurator provides PPC
 
 set(IFX_SE_RT_SERVICES_UTILS_PATH           "DOWNLOAD"  CACHE PATH      "Path to Infineon SE RT Services Utils library (or DOWNLOAD to fetch automatically)")
 set(IFX_SE_RT_SERVICES_UTILS_GIT_REMOTE     "https://github.com/Infineon/se-rt-services-utils.git" CACHE STRING "Infineon SE RT Services Utils library repo URL")
-set(IFX_SE_RT_SERVICES_UTILS_VERSION        "release-v1.2.0" CACHE STRING   "The version of Infineon SE RT Services Utils library to use")
+set(IFX_SE_RT_SERVICES_UTILS_VERSION        "release-v1.4.0" CACHE STRING   "The version of Infineon SE RT Services Utils library to use")
 set(IFX_SE_RT_SERVICES_UTILS_S_TARGET       "ifx_se_rt_services_utils_s"  CACHE STRING    "Infineon SE RT Services Utils library target for S image used by Infineon platform")
 
 set(IFX_MBEDTLS_ACCELERATION_LIB_PATH       "DOWNLOAD"  CACHE PATH      "Path to Infineon MBEDTLS Acceleration library (or DOWNLOAD to fetch automatically)")
